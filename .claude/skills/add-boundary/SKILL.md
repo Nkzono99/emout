@@ -118,8 +118,4 @@ Run the narrower suite first for fast iteration:
 pytest tests/test_boundaries.py -q
 ```
 
-Then the full baseline via the `run-tests` skill.
-
-## Announcement
-
-Trivial additions that follow the existing pattern do not need harness updates — `SUPPORTED_BOUNDARY_TYPES` is the runtime source of truth. If the new type introduces a new *convention* (e.g. a new helper function, a new parameter idiom), update the relevant `.claude/rules/` file or this skill.
+Then the full suite (`pytest -q`; baseline in `AGENTS.md`).

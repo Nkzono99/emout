@@ -3,11 +3,7 @@ name: emout-pyvista-3d-visualization
 description: Design and troubleshoot emout PyVista 3D visualization workflows, including plot3d() for scalar volume/slice/contour views and vector streamlines/quiver, boundary mesh overlays (surfaces=data.boundaries, boundary plot3d()), trace/backtrace trajectory overlays, streamline seed modes, screenshots/HTML export, unit/axis handling, deprecated plot_pyvista() legacy calls, and running PyVista rendering on HPC systems. Use when the user asks for 3D visualization with emout and PyVista. emout の 3D 可視化、PyVista、plot3d、流線、境界や粒子軌道の重ね描き、3D 図の保存を聞かれたときに使う。
 ---
 
-## Response Language
-
-- Respond in the user's language.
-- Keep code identifiers, filenames, commands, EMSES variable names, and PyVista option names unchanged.
-- If language is unclear, default to Japanese.
+Respond in the user's language (Japanese when unclear). Keep code identifiers, filenames, commands, EMSES variable names, and PyVista option names as written.
 
 ## Context Sources
 
@@ -15,7 +11,6 @@ description: Design and troubleshoot emout PyVista 3D visualization workflows, i
 - Related references: `../../references/plotting.ja.md`, `../../references/plotting.md`, `../../references/boundaries.ja.md`, `../../references/boundaries.md`, `../../references/backtrace.ja.md`, `../../references/backtrace.md`, `../../references/distributed.ja.md`, `../../references/distributed.md`, `../../references/quickstart.ja.md`, `../../references/quickstart.md`.
 - Bundled docs: `../../docs/library-context.md`, `../../docs/library-context.en.md`, `../../docs/analysis-pitfalls.md`, `../../docs/analysis-pitfalls.en.md`.
 - Repo root docs only when the full checkout is available and may be newer, especially `docs/source/guide/pyvista.ja.md` and `docs/source/guide/pyvista.md`.
-- User-provided output path, target variables, desired layers, output format, screenshots, traceback, and execution environment.
 
 ## Workflow
 

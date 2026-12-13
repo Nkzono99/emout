@@ -27,7 +27,9 @@ pre-commit install        # git commit 時に ruff lint+format を自動実行
 pytest -q                 # 全テスト
 ```
 
-テストベースライン: 2144 passed, 2 skipped（2026-12-13 確認。skip は IPython が無い環境での `gifplot(action='to_html')` の 2 件で、optional 依存の有無で数が変わる）。
+テストベースライン: 2144 passed, 2 skipped（2026-12-13 確認。skip は IPython が無い環境での `gifplot(action='to_html')` の 2 件で、optional 依存の有無で数が変わる）。テストを足したらこの数を直す。全件が通る状態なので `--ignore` は使わず、落ちたらコードかテストを直す。境界・surface_cut だけを触ったときの速い確認は `pytest tests/test_boundaries.py tests/plot/test_surface_cut_mesh.py -q`。
+
+commit 前に `ruff check emout/ tests/` と `ruff format --check emout/ tests/` を通す（pre-commit が同じ ruff を走らせる。CI が走らせるのは pytest だけ）。optional 依存（IPython、`vdist-solver-fortran`、Python 3.9 での Dask）に関わる変更では、未導入でも import が壊れないことを確かめる。
 
 Python は 3.9 以上（Dask のリモート実行は 3.10 以上）。この開発機（KUDPC）の system `python3` は 3.6 で使えないので、venv（`.venv/` は gitignore 済み）の Python で実行する。
 
@@ -37,10 +39,9 @@ Python は 3.9 以上（Dask のリモート実行は 3.10 以上）。この開
 
 | file | 読むとき |
 |------|---------|
-| `backward-compat.md` | 公開 API・メソッド・属性を変える、消すとき。利用者の既存コードが壊れるので、4 つの中で最も優先する |
+| `backward-compat.md` | 公開 API・メソッド・属性を変える、消すとき。利用者の既存コードが壊れるので、3 つの中で最も優先する |
 | `data-conventions.md` | 配列の軸順序、ファイル命名、単位変換、f90nml の疎配列を扱うとき |
 | `doc-pairs.md` | README・guide など日英ペアの文書を編集するとき |
-| `checklist.md` | 変更を終える前の確認 |
 
 ## MPIEMSES 外部資料
 
@@ -55,7 +56,6 @@ skill は `.claude/skills/<name>/SKILL.md`、agent は `.claude/agents/<name>.md
 
 | 種類 | 名前 | いつ使うか |
 |------|------|-----------|
-| skill | `run-tests` | テストベースラインの確認 |
 | skill | `address-issue` | GitHub issue を長期運用の観点で対応するとき |
 | skill | `add-mesh-surface` | `mesh.py` に新メッシュクラスを追加するとき |
 | skill | `add-boundary` | `boundaries/` に新境界型を追加するとき |

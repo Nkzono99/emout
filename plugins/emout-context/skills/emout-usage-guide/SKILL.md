@@ -3,20 +3,14 @@ name: emout-usage-guide
 description: Guide emout users through loading EMSES outputs, accessing variables, slicing grid data, reading parameters, and applying SI unit conversion. Use when the user asks how to use emout, how to load an output directory, how to access EMSES variables, how to slice data, how to inspect input parameters, or how to convert between EMSES and SI units. emout の使い方、出力の読み込み、変数の取り出し、スライス、入力パラメータの参照、単位変換を聞かれたときに使う。
 ---
 
-## Response Language
-
-- Respond in the user's language.
-- If the request mixes languages, use the main natural language of the request.
-- Keep code identifiers, filenames, commands, EMSES variable names, and parameter names unchanged.
-- If language is unclear, default to Japanese.
+Respond in the user's language (Japanese when unclear). Keep code identifiers, filenames, commands, EMSES variable names, and parameter names as written.
 
 ## Context Sources
 
 - Bundled references: `../../references/README.md`, `../../references/README.en.md`, `../../references/quickstart.ja.md`, `../../references/quickstart.md`, `../../references/inp.ja.md`, `../../references/inp.md`, `../../references/units.ja.md`, `../../references/units.md`.
 - Related bundled references only when relevant: `../../references/backtrace.ja.md`, `../../references/backtrace.md`, `../../references/plotting.ja.md`, `../../references/plotting.md`, `../../references/distributed.ja.md`, `../../references/distributed.md`.
-- Bundled docs: `../../docs/library-context.md`, `../../docs/library-context.en.md`, `../../docs/usage-workflows.md`, `../../docs/usage-workflows.en.md`, `../../docs/skills-guide.md`, `../../docs/skills-guide.en.md`, `../../docs/article-publication.md`, `../../docs/article-publication.en.md`.
+- Bundled docs: `../../docs/library-context.md`, `../../docs/library-context.en.md`, `../../docs/skills-guide.md`, `../../docs/skills-guide.en.md`, `../../docs/article-publication.md`, `../../docs/article-publication.en.md`.
 - Repo root docs only when the full checkout is available and may be newer.
-- User-provided output path, input file, target quantity, and current analysis code.
 
 ## Workflow
 

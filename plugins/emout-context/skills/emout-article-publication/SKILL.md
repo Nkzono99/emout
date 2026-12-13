@@ -3,17 +3,13 @@ name: emout-article-publication
 description: Guide emout article record/replay workflows for publishing the minimal data behind paper figures, including EMOUT_ARTICLE_* environment variables, records path, article_name/source_name, archives, time-mean data, and plot_surfaces(bounds) ROI recording. Use when the user asks how to publish minimal emout visualization data, use article record/replay mode, reproduce paper figures, create a public data bundle, archive article records, or record averaged data such as data.phisp[-20:].mean().plot_surfaces(..., bounds=...). 論文の図の公開用データ、article の record/replay、EMOUT_ARTICLE_* の設定、公開データの archive を聞かれたときに使う。
 ---
 
-## Response Language
-
-- Respond in the user's language.
-- Keep code identifiers, filenames, environment variables, commands, and EMSES variable names unchanged.
-- If language is unclear, default to Japanese.
+Respond in the user's language (Japanese when unclear). Keep code identifiers, filenames, environment variables, commands, and EMSES variable names as written.
 
 ## Context Sources
 
 - Primary bundled references: `../../references/article.ja.md`, `../../references/article.md`.
 - Primary bundled docs: `../../docs/article-publication.md`, `../../docs/article-publication.en.md`.
-- Related bundled docs: `../../docs/usage-workflows.md`, `../../docs/usage-workflows.en.md`, `../../docs/library-context.md`, `../../docs/library-context.en.md`.
+- Related bundled docs: `../../docs/library-context.md`, `../../docs/library-context.en.md`.
 - Related references only when needed: `../../references/plotting.ja.md`, `../../references/plotting.md`, `../../references/boundaries.ja.md`, `../../references/boundaries.md`, `../../references/distributed.ja.md`, `../../references/distributed.md`.
 - Repo root docs only when the full checkout is available and may be newer, especially `docs/source/guide/article.ja.md` and `docs/source/guide/article.md`.
 

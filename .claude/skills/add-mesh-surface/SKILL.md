@@ -74,7 +74,7 @@ When the class is written:
 1. Add it to the `__all__` list at the bottom of `mesh.py`.
 2. Add it to the `from .mesh import (...)` block **and** the `__all__` list in `emout/plot/surface_cut/__init__.py`.
 3. If this mesh is meant to be consumed by `data.boundaries[i]`, also add a matching `Boundary` subclass via the `add-boundary` skill and register it in `_BOUNDARY_CLASS_MAP`.
-4. Run `pytest tests/plot/test_surface_cut_mesh.py -q` while iterating, then the full baseline (`run-tests` skill).
+4. Run `pytest tests/plot/test_surface_cut_mesh.py -q` while iterating, then the full suite (`pytest -q`; baseline in `AGENTS.md`).
 
 ## Test pattern
 

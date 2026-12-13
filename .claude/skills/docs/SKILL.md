@@ -7,11 +7,9 @@ description: Update or create emout's bilingual (ja/en) documentation — README
 
 emout's user documentation is a set of Japanese/English pairs built with Sphinx + MyST. This skill records which side is the source, what must stay identical between the two sides, how the site is built and published, and the wiring a new guide page needs.
 
-Sibling files, read when needed:
+Sibling file, read when needed:
 
 - [myst-links.md](myst-links.md) — cross-reference traps in MyST + Sphinx. Read before adding links between guides or when the build reports `myst.xref_missing`.
-- [reader-test.md](reader-test.md) — how to test a page with a reader that has no context. Read for a new page or a changed API description.
-- `templates/new-guide.ja.md`, `templates/new-guide.md` — skeletons for a new guide page.
 
 ## Canonical side
 
@@ -78,21 +76,21 @@ grep -oE 'href="[^"]*your-new-page\.html[^"]*"' \
 
 Publishing is automatic: `.github/workflows/docs.yaml` builds `docs/source` and deploys to GitHub Pages (<https://nkzono99.github.io/emout/>) on every push to `main` (it can also be started by hand through `workflow_dispatch`). Merging to `main` is therefore what publishes a doc change.
 
-A clean build does not show that a reader can use the page. For a new page, or when an API description changed meaningfully (new keyword, return type, error mode), run the reader test in [reader-test.md](reader-test.md).
+A clean build does not show that a reader can use the page. For a new page, or when an API description changed meaningfully (new keyword, return type, error mode), run a reader test: give a subagent only the Japanese guide file and three to five questions a first-time user would ask, and have it quote the guide for each answer. Fix whatever it got wrong, flagged as assumed knowledge, or had to infer from a code example.
 
 ## Adding a new guide page
 
-1. Copy `templates/new-guide.ja.md` to `docs/source/guide/<name>.ja.md` and `templates/new-guide.md` to `docs/source/guide/<name>.md`. Fill the sections Japanese first, one section at a time.
+1. Create `docs/source/guide/<name>.ja.md` and `docs/source/guide/<name>.md`, modelled on `backtrace.ja.md` / `backtrace.md`: introduction, requirements, いつ使うか, クイックスタート, one section per main API, リモート実行との連携, よくあるハマりどころ, 関連クラス. Fill the sections Japanese first, one section at a time.
 2. Register the page in both toctrees: `guide/<name>.ja` in `docs/source/index.rst` and `guide/<name>` in `docs/source/index.en.rst`, at the same position.
 3. Add `<name>` to `GUIDE_SLUGS` in `docs/source/_static/lang-switcher.js`. The language switcher and the sidebar language filter recognise only the slugs listed there; they pair `<name>.ja.html` with `<name>.html` by file name.
 4. Add `<name>` to the guide list in `.claude/rules/doc-pairs.md`.
 5. Add a row to the feature table in both READMEs. URLs: `https://nkzono99.github.io/emout/guide/<name>.ja.html` (README.md) and `https://nkzono99.github.io/emout/guide/<name>.html` (README.en.md). A guide missing from the table is not found by users.
 6. Cross-link from one or two related guides, pair to pair (see [myst-links.md](myst-links.md)).
 7. Copy both guide files and both READMEs to `plugins/emout-context/references/`, and add the new pair to the reference list in `plugins/emout-context/README.md` and `README.en.md`.
-8. Build, then run the reader test on the Japanese page (the one most readers open).
+8. Build, then run the reader test (above) on the Japanese page, the one most readers open.
 9. Run `pytest -q` if the documented feature also changed code.
 
 ## After a doc change that follows a code change
 
-- Update the test baseline in `AGENTS.md` and `.claude/skills/run-tests/SKILL.md` if the number of tests changed.
+- Update the test baseline in `AGENTS.md` if the number of tests changed.
 - Re-copy the touched READMEs and guides to `plugins/emout-context/references/`.
