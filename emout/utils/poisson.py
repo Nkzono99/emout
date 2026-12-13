@@ -504,6 +504,18 @@ class DirichletPoissonBoundary(PoissonBoundary):
         phi[self._get_slices_at(-1)] = self.boundary_values[1]
 
 
+def _neumann_transform(transform: Callable, x: np.ndarray, **kwargs) -> np.ndarray:
+    """Apply the same DCT-I endpoint scaling before and after a periodic FFT."""
+    if not np.iscomplexobj(x):
+        return transform(x, **kwargs)
+
+    # Some SciPy versions ignore orthogonalize=False for complex inputs.
+    # Transform each component separately and reuse one complex output array.
+    result = 1j * transform(np.imag(x), **kwargs)
+    result.real = transform(np.real(x), **kwargs)
+    return result
+
+
 class NeumannPoissonBoundary(PoissonBoundary):
     """Zero-gradient (Neumann) boundary condition for the Poisson solver."""
 
@@ -516,7 +528,7 @@ class NeumannPoissonBoundary(PoissonBoundary):
         Callable[[np.ndarray], np.ndarray]
             Forward DCT callable.
         """
-        return partial(scipy.fft.dct, type=1, orthogonalize=False)
+        return partial(_neumann_transform, scipy.fft.dct, type=1, orthogonalize=False)
 
     @property
     def fft_backward(self) -> Callable[[np.ndarray], np.ndarray]:
@@ -527,7 +539,7 @@ class NeumannPoissonBoundary(PoissonBoundary):
         Callable[[np.ndarray], np.ndarray]
             Backward IDCT callable.
         """
-        return partial(scipy.fft.idct, type=1, orthogonalize=False)
+        return partial(_neumann_transform, scipy.fft.idct, type=1, orthogonalize=False)
 
     def get_target_slice(self) -> slice:
         """Return the target slice for Neumann boundaries.
