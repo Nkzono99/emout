@@ -120,12 +120,10 @@ Add `hooks/`, `.mcp.json`, `.app.json`, or `assets/` at the plugin root only whe
 - `emout-usage-guide`: guidance for `emout.Emout` loading, variable access, slicing, unit conversion, and parameter inspection
 - `emout-article-publication`: guidance for article record/replay, environment variables, archives, and averaged data for paper/publication bundles
 - `emout-pyvista-3d-visualization`: guidance for PyVista `plot3d()`, the deprecated `plot_pyvista()` compatibility alias, scalar/vector 3D views, boundary and trace overlays, saving, and HPC execution
-- `emout-visualization-workflow`: plot design for 1D/2D/3D views, animations, boundary overlays, and remote rendering
-- `emout-visualization-script`: create or improve emout visualization scripts from natural-language plotting requests or existing scripts, including `remote_scope` / `remote_figure`
+- `emout-visualization-workflow`: plot design for 1D/2D/3D views, animations, boundary overlays, and remote rendering, and creating or improving emout visualization scripts from natural-language requests or existing scripts, including `remote_scope` / `remote_figure`
 - `emout-output-diagnose`: diagnosis for loading failures, HDF5/input mismatches, unit conversion, optional dependencies, and remote execution
 - `emout-script-review`: review of emout analysis scripts for axis order, unit conversion, memory use, and visualization APIs
-- `emout-feedback-report`: classify bugs, improvement requests, documentation gaps, and analysis workflow friction into GitHub Issue drafts
-- `emout-issue-report`: GitHub issue drafting for bugs, questions, and improvement requests
+- `emout-issue-report`: classify bugs, questions, improvement requests, documentation gaps, and analysis workflow friction into GitHub Issue drafts
 
 See [docs/skills-guide.en.md](docs/skills-guide.en.md) for detailed skill selection.
 
