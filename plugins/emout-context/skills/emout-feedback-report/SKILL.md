@@ -1,15 +1,15 @@
 ---
 name: emout-feedback-report
-description: Collect, classify, sanitize, and draft GitHub issues for emout user feedback about bugs, improvement requests, documentation gaps, usability friction, and analysis workflow pain points.
+description: Collect, classify, sanitize, and draft GitHub issues from emout user feedback about bugs, improvement requests, documentation gaps, usability friction, and analysis workflow pain points. Use when the user wants to send feedback to the emout maintainers, report a rough bug without a polished reproduction yet, describe confusing behavior, request an improvement, or capture friction from analysis and visualization workflows. emout への feedback、改善要望、使いづらかった点、docs の不足を maintainer に伝えたいときに使う。
 ---
 
-Use this skill when a user wants to send feedback to emout maintainers, report a rough bug without a polished reproduction yet, describe confusing behavior, request an improvement, or capture friction from analysis / visualization workflows. The default output should be a GitHub Issue draft unless the user explicitly asks for another format.
+The default output is a GitHub Issue draft unless the user explicitly asks for another format.
 
 ## Response Language
 
 - Respond in the user's language unless the user asks for an English issue body.
 - Keep code identifiers, filenames, commands, EMSES variable names, traceback symbols, and API names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

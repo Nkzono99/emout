@@ -45,10 +45,12 @@ SI 変換が期待通りでない場合は、入力ファイルの `!!key dx=...
 ```python
 import matplotlib.pyplot as plt
 
-fig, ax = plt.subplots()
-data.phisp[-1, :, ymid, :].plot(ax=ax)
-data.phisp[-1, :, ymid, :].plot_surfaces(ax=ax, surfaces=data.boundaries)
+fig = plt.figure()
+ax = fig.add_subplot(111, projection="3d")
+data.phisp[-1].plot_surfaces(ax=ax, surfaces=data.boundaries)
 ```
+
+`plot_surfaces()` は 3D フィールド（`data.phisp[-1]` のように時刻だけを選んだもの）のメソッドで、2D スライスにはありません。
 
 境界が空の場合は、入力ファイル側で finbound が設定されているか、emout が対応している形状かを確認します。
 

@@ -1,15 +1,13 @@
 ---
 name: emout-issue-report
-description: Prepare concise GitHub issues for emout bugs, questions, improvement requests, and reproducible analysis problems.
+description: Prepare concise GitHub issues for emout bugs, questions, improvement requests, and reproducible analysis problems. Use when the user wants to report an emout bug, convert a traceback into a GitHub issue, ask a question in a form the maintainers can act on, or propose a user-facing improvement. emout のバグ報告、質問、改善要望を GitHub issue の本文にまとめたいときに使う。
 ---
-
-Use this skill when a user wants to report an emout bug, convert a traceback into a GitHub issue, ask a maintainable question, or propose a user-facing improvement.
 
 ## Response Language
 
 - Respond in the user's language unless the user asks for an English issue body.
 - Keep code identifiers, filenames, commands, EMSES variable names, and traceback symbols unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

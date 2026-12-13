@@ -3,9 +3,9 @@
   `docs/source/guide/<name>.ja.md` にコピーしてから `<...>` を埋めること。
   英語ミラーは `.claude/skills/docs/templates/new-guide.md` を参照。
 
-  既存ガイド（quickstart / plotting / animation / inp / units / boundaries
-  / backtrace / distributed）の節の粒度・長さをまず眺めてから書き始めると、
-  文量が揃いやすい。迷ったら backtrace.ja.md が一番構造のお手本になる。
+  既存ガイド（一覧は `.claude/rules/doc-pairs.md`）の節の粒度・長さをまず
+  眺めてから書き始めると、文量が揃いやすい。迷ったら backtrace.ja.md が
+  一番構造のお手本になる。
 -->
 
 # <機能名>（`<公開 API の典型的な書き方>`）<— 実験的なら末尾に「— 実験的」>
@@ -13,9 +13,8 @@
 <1〜3 文の導入。この機能で何ができるか、どういう読者を想定しているかを
 明示する。コード片は挟まず、平文で。>
 
-> **要件（あれば）:** 外部依存（例: `vdist-solver-fortran`）、optional
-> extras（例: `pip install "emout[pyvista]"`）、対応 Python バージョン
-> 条件など。未インストール時の挙動（例: `ImportError`）も書く。
+> **要件（あれば）:** 外部依存（例: `vdist-solver-fortran`）、対応 Python
+> バージョン（例: リモート実行は 3.10 以上）など。未インストール時の挙動（例: `ImportError`）も書く。
 
 ## いつ使うか
 
@@ -43,7 +42,7 @@ data = emout.Emout("output_dir")
 ## <主要な API 1>：`<method_name>`
 
 `<method_name>(arg1, arg2, ...)` は <1 行説明>。戻り値は
-:class:`<ReturnType>` で、<ひとこと補足>。
+`<ReturnType>` で、<ひとこと補足>。
 
 ```python
 <code example>

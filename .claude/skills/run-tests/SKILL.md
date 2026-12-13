@@ -5,40 +5,25 @@ description: Run emout's full pytest baseline. Use whenever you need a clean sig
 
 # run-tests
 
-Run the project's test baseline. The suite is clean, no ignores needed.
-
-## What to run
-
 ```bash
 python -m pytest tests/ -q
 ```
 
-`test_toml_integration.py` は `toml2inp` が PATH 上で動作可能な場合のみ実行される（`skipif` 付き）。
-`toml2inp` 未導入でもテスト全体はグリーンを維持する。
+The suite is clean; no `--ignore` flags are needed. CI (`.github/workflows/tests.yaml`) runs the same suite on Python 3.9–3.12 with `MPLBACKEND=Agg`.
 
-## How to use the result
+## Reading the result
 
-- The expected baseline (as of 2026-11-05) is `2144 passed, 2 skipped`.
-  Optional dependencies and tools such as `toml2inp` can change the skipped
-  count; both clean full-suite runs and additional skips from missing optional
-  tools are acceptable. Any *failure* or unexpectedly lower passed-count means
-  a regression.
-- If you added tests, update the baseline number in `CLAUDE.md` / `AGENTS.md`
-  and in the paragraph above.
-- If you only touched surface_cut / boundaries, the narrower form is
-  faster and equally informative:
+- The expected baseline (confirmed 2026-12-13) is `2144 passed, 2 skipped`. The two skips are the `gifplot(action='to_html')` tests in `tests/distributed/test_remote_features.py`, which need IPython; with IPython installed they run. A failure, or a passed count lower than the baseline, is a regression.
+- If you added tests, update the baseline number in `AGENTS.md` and in the line above.
+- A failing test is fixed in the code or in the test, not hidden with `--ignore`: the baseline only means something while the whole suite runs.
+
+## Narrower runs
+
+- surface_cut / boundaries only:
 
   ```bash
   python -m pytest tests/test_boundaries.py tests/plot/test_surface_cut_mesh.py -q
   ```
 
-- If you touched `Data3d`, also include `tests/data/test_data.py`.
-- Do **not** silence failures by adding `--ignore` flags. If a test
-  breaks, fix the code or fix the test.
-
-## When not to use
-
-- If you are in the middle of a refactor and expect breakage — wait
-  until you reach a natural checkpoint, then run.
-- If the user has explicitly asked for speed and the change is tiny and
-  localized, running the single relevant test file is enough.
+- `Data3d`: add `tests/data/test_data.py`.
+- For a tiny, localized change where the user asked for speed, the single relevant test file is enough. Run the full baseline before reporting a larger change as done.

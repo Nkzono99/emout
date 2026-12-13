@@ -1,15 +1,15 @@
 ---
 name: emout-visualization-workflow
-description: Design emout plots, animations, 3D PyVista views, boundary overlays, and remote rendering workflows for EMSES outputs.
+description: Design emout plots, animations, 3D PyVista views, boundary overlays, and remote rendering workflows for EMSES outputs. Use when the user asks how to plot or animate EMSES output with emout, compare fields, draw vector data, overlay boundaries, create 3D views, save figures, or render plots on an HPC compute node. For detailed PyVista 3D scenes prefer emout-pyvista-3d-visualization, and for a complete runnable script prefer emout-visualization-script. emout でのプロットやアニメーションの描き方、ベクトル場、境界の重ね描き、図の保存を聞かれたときに使う。
 ---
 
-Use this skill when a user asks how to plot or animate EMSES output with emout, compare fields, draw vector data, overlay boundaries, create 3D views, save figures, or render plots on an HPC compute node. If the user asks for detailed PyVista 3D scenes, boundary/trace overlays in one 3D view, screenshots/HTML export, or PyVista troubleshooting, prefer the `emout-pyvista-3d-visualization` skill. If the user asks for a complete runnable script, prefer the `emout-visualization-script` skill.
+If the user asks for detailed PyVista 3D scenes, boundary/trace overlays in one 3D view, screenshots/HTML export, or PyVista troubleshooting, prefer the `emout-pyvista-3d-visualization` skill. If the user asks for a complete runnable script, prefer the `emout-visualization-script` skill.
 
 ## Response Language
 
 - Respond in the user's language.
 - Keep code identifiers, filenames, commands, EMSES variable names, and plot option names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 
@@ -29,7 +29,7 @@ Use this skill when a user asks how to plot or animate EMSES output with emout, 
 - For animations, use `gifplot()` and clarify whether output should be inline, GIF, HTML, or a saved file.
 - For 3D PyVista views, mention that PyVista is included as a regular emout dependency in emout 2.20.0+.
 - For boundaries, pass `data.boundaries` or individual meshes to the plotting API.
-- If the user mentions paper data publication, article record/replay, reproducible bundles, `EMOUT_ARTICLE_*`, or averaged public data, prefer the `emout-article-publication` skill or consult `article-publication.*.md`.
+- If the user mentions paper data publication, article record/replay, reproducible bundles, `EMOUT_ARTICLE_*`, or averaged public data, prefer the `emout-article-publication` skill or consult `../../docs/article-publication.md` / `../../docs/article-publication.en.md`.
 - For HPC workflows, use `emout server start`, `Emout.remote()`, `remote_scope()`, and `remote_figure()` when remote rendering is requested.
 - Treat `RemoteSession` as internal architecture. For user-facing code, recommend `Emout.remote()`, `remote_scope()`, `remote_figure()`, or `RemoteFigure`.
 

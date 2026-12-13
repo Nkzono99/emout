@@ -1,16 +1,14 @@
 ---
 name: emout-usage-guide
-description: Guide emout users through loading EMSES outputs, accessing variables, slicing grid data, reading parameters, and applying SI unit conversion.
+description: Guide emout users through loading EMSES outputs, accessing variables, slicing grid data, reading parameters, and applying SI unit conversion. Use when the user asks how to use emout, how to load an output directory, how to access EMSES variables, how to slice data, how to inspect input parameters, or how to convert between EMSES and SI units. emout の使い方、出力の読み込み、変数の取り出し、スライス、入力パラメータの参照、単位変換を聞かれたときに使う。
 ---
-
-Use this skill when a user asks how to use emout, how to load an output directory, how to access EMSES variables, how to slice data, how to inspect input parameters, or how to convert between EMSES and SI units.
 
 ## Response Language
 
 - Respond in the user's language.
 - If the request mixes languages, use the main natural language of the request.
 - Keep code identifiers, filenames, commands, EMSES variable names, and parameter names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

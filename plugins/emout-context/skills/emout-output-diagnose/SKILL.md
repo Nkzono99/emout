@@ -1,15 +1,13 @@
 ---
 name: emout-output-diagnose
-description: Diagnose emout loading, plotting, unit conversion, boundary, optional dependency, and remote execution problems for EMSES output directories.
+description: Diagnose emout loading, plotting, unit conversion, boundary, optional dependency, and remote execution problems for EMSES output directories. Use when the user provides an emout traceback, says an output directory cannot be loaded, sees a wrong plot, has missing units or variables, cannot render boundaries or 3D plots, or has trouble with emout server. emout の traceback、読み込めない出力ディレクトリ、おかしいプロット、単位や変数が無い、emout server が動かない、といった相談で使う。
 ---
-
-Use this skill when a user provides an emout traceback, says an output directory cannot be loaded, sees a wrong plot, has missing units or variables, cannot render boundaries or 3D plots, or has trouble with `emout server`.
 
 ## Response Language
 
 - Respond in the user's language.
 - Keep code identifiers, filenames, commands, EMSES variable names, traceback symbols, and parameter names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

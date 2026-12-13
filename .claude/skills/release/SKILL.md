@@ -5,30 +5,22 @@ description: Bump the version, tag, push, and create a GitHub release with struc
 
 # release
 
-Create a new release of emout.
+Create a new release of emout. The steps run in this order: publishing the GitHub release uploads the package to PyPI, and a PyPI version cannot be replaced once uploaded.
 
-## Procedure
-
-### 1. Determine the new version
-
-Check the current version and commits since the last tag:
+## 1. Determine the new version
 
 ```bash
 grep 'version' pyproject.toml | head -1
 git log --oneline $(git describe --tags --abbrev=0)..HEAD
 ```
 
-Choose the bump level:
-
 - **patch** (2.10.0 → 2.10.1): bug fixes only
 - **minor** (2.10.0 → 2.11.0): new features, non-breaking
-- **major** (2.10.0 → 3.0.0): breaking changes (API removal, Python version drop)
+- **major** (2.10.0 → 3.0.0): breaking changes (API removal)
 
-If unclear, ask the user.
+If the level is unclear, ask the user. Dropping a Python version (e.g. 3.8) is a breaking change, and whether it goes out as major or minor is the user's call, so ask.
 
-### 2. Pre-flight checks
-
-Run in parallel:
+## 2. Pre-flight checks
 
 ```bash
 python -m pytest tests/ -q
@@ -36,14 +28,16 @@ ruff check emout/ tests/
 ruff format --check emout/ tests/
 ```
 
-All must pass before proceeding. Do **not** release with failing tests.
+All three must pass before going on; a released tag with broken tests is hard to undo.
 
-### 3. Bump version in all locations
+## 3. Bump the version in both places
 
 - `pyproject.toml` → `version = "X.Y.Z"`
-- `docs/source/conf.py` → `release = 'X.Y.Z'`
+- `docs/source/conf.py` → `release = "X.Y.Z"` (the Sphinx docs embed this string; it is the one that gets forgotten)
 
-### 4. Commit, tag, push
+## 4. Commit, tag, push
+
+Commit first so that the tag points at the version-bump commit.
 
 ```bash
 git add pyproject.toml docs/source/conf.py
@@ -52,11 +46,20 @@ git tag vX.Y.Z
 git push origin main --tags
 ```
 
-### 5. Write release notes and create GitHub release
+## 5. Write release notes and create the GitHub release
 
-#### Release note format
+```bash
+# Commit log to work from
+git log --oneline $(git describe --tags --abbrev=0)..HEAD
 
-Use the following template (inspired by pydantic / rich / Keep a Changelog):
+# Create release
+gh release create vX.Y.Z --title "vX.Y.Z" --notes "$(cat <<'EOF'
+...release notes here...
+EOF
+)"
+```
+
+### Release note format
 
 ```markdown
 <!-- 1-2 sentence summary of the release in Japanese -->
@@ -81,40 +84,21 @@ Use the following template (inspired by pydantic / rich / Keep a Changelog):
 **Full Changelog**: https://github.com/Nkzono99/emout/compare/vPREV...vX.Y.Z
 ```
 
-#### Rules for writing
-
-- **Summary** (冒頭): 1-2 文の日本語。非開発者にも伝わるように書く。
-- **Highlights**: 最も重要な変更を 2-3 個。ユーザーが「アップデートすべきか」を判断できる情報。
-- **Categories**: 以下の 4+1 カテゴリから該当するものだけ使う:
+- **Summary**（冒頭）: 1-2 文の日本語。emout のユーザーは日本語話者が多いので英語にしない。非開発者にも伝わるように書く。
+- **Highlights**: 最も重要な変更を 1〜3 個。ユーザーが最初に読み、「アップデートすべきか」を判断する場所なので空にしない。
+- **Categories**: 次のうち該当するものだけ使う。
   - `New Features` — 新しいクラス・メソッド・CLI コマンド
   - `Bug Fixes` — 正しさに関する修正
   - `Changes` — 破壊的変更、依存関係変更、動作変更
   - `Documentation` — ドキュメント・翻訳の変更
-  - `Infrastructure` — テスト・CI・リファクタリング（ユーザーに直接影響しない場合は省略可）
-- **各エントリ**: 英語、動詞で始める（Add / Fix / Update / Remove / Drop）、末尾にコミットハッシュ短縮形 `(abc1234)`。PR があれば `#123` 形式でリンク。
-- **Infrastructure は省略可**: テスト追加やCI修正だけのリリースでは書かなくてよい。ユーザー向けの変更がある場合のみ記載。
-- **Full Changelog**: `compare/vPREV...vX.Y.Z` のリンクを末尾に必ず付ける。
+  - `Infrastructure` — テスト・CI・リファクタリング。ユーザーに直接影響しなければ省いてよい
+- **各エントリ**: 英語、動詞で始める（Add / Fix / Update / Remove / Drop）、末尾にコミットハッシュ短縮形 `(abc1234)`。PR があれば `#123` 形式で添える。
+- **Full Changelog**: `compare/vPREV...vX.Y.Z` のリンクを末尾に付ける。
 
-#### How to generate
+## 6. Verify
 
-```bash
-# Commit log to work from
-git log --oneline $(git describe --tags --abbrev=0)..HEAD
-
-# Create release
-gh release create vX.Y.Z --title "vX.Y.Z" --notes "$(cat <<'EOF'
-...release notes here...
-EOF
-)"
-```
-
-### 6. Verify
-
-- Check that the release page looks correct: `gh release view vX.Y.Z`
-- Confirm the PyPI publish workflow ran and succeeded. emout has
-  `.github/workflows/python-publish.yml` configured with
-  `on: release: types: [published]`, so `gh release create` triggers
-  it automatically within a few seconds:
+- Check the release page: `gh release view vX.Y.Z`
+- Confirm the PyPI publish. `.github/workflows/python-publish.yml` runs on `release: published`, so `gh release create` starts it within a few seconds. A GitHub release can exist while the PyPI upload has failed, so run both checks before reporting the release as done:
 
   ```bash
   # The newest run should be vX.Y.Z / release / success
@@ -125,17 +109,5 @@ EOF
     | python -c "import json,sys; d=json.load(sys.stdin); print('latest:', d['info']['version'])"
   ```
 
-  If the workflow run is still `in_progress`, wait and re-check. If it
-  finishes `failure`, inspect with `gh run view <run-id> --log` — do
-  **not** delete the tag to retry; instead, fix forward with a new
-  patch release.
-
-## Common mistakes
-
-- **Forgetting `docs/source/conf.py`** — the Sphinx docs embed the version string.
-- **Tagging before committing** — the tag must point at the version-bump commit.
-- **Not running tests** — a released tag with broken tests is hard to undo.
-- **Wrong bump level** — dropping Python 3.8 is a breaking change (major or minor, ask the user).
-- **Highlights が空** — 必ず 1 個以上入れる。ユーザーが最初に読む場所。
-- **Summary を英語で書く** — emout のユーザーは日本語話者が多いため、冒頭は日本語で。
-- **PyPI チェックをスキップ** — GitHub リリースが作れても PyPI 側の publish が失敗していることはあるので、上の `gh run list` と `curl` の両方を実行してから「完了」と報告する。
+  If the run is still `in_progress`, wait and re-check. If it finishes `failure`, inspect it with `gh run view <run-id> --log`. Do not delete the tag to retry; fix forward with a new patch release.
+- The push to `main` also rebuilds and deploys the docs site (`.github/workflows/docs.yaml`, GitHub Pages).

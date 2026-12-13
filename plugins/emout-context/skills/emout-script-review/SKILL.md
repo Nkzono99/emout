@@ -1,15 +1,13 @@
 ---
 name: emout-script-review
-description: Review Python analysis scripts that use emout for axis order, unit conversion, plotting APIs, memory use, optional dependencies, and remote execution.
+description: Review Python analysis scripts that use emout for axis order, unit conversion, plotting APIs, memory use, optional dependencies, and remote execution. Use when the user asks whether an emout analysis script is correct, why a script produces a surprising plot, how to make a script safer for large outputs, or how to adapt a script for HPC remote execution. emout を使う解析 script のレビュー、軸順序や SI 変換が正しいかの確認を頼まれたときに使う。
 ---
-
-Use this skill when a user asks whether an emout analysis script is correct, why a script produces a surprising plot, how to make a script safer for large outputs, or how to adapt a script for HPC remote execution.
 
 ## Response Language
 
 - Respond in the user's language.
 - Keep code identifiers, filenames, commands, EMSES variable names, and Python API names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

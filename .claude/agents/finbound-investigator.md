@@ -15,7 +15,7 @@ You have access to (via `Read`, `Grep`, `Glob`):
 - `/home/b/b36291/large0/Github/MPIEMSES3D/src/physics/collision/`
   - `objects.F90` — finbound complex-mode boundary dispatch (`add_sphere`, `add_cuboid`, `add_disk`, `add_plane_with_circleXYZ`, …)
   - `surfaces.F90` — legacy single-body dispatch (`add_flat_surface`, `add_rectangle_hole_surface`, `add_cylinder_hole_surface`, …)
-- `/home/b/b36291/large0/Github/MPIEMSES3D/src/main/allcom.i90` and `src/main/config/input/input_parameters.F90` — Fortran declarations of the namelist arrays themselves.
+- `/home/b/b36291/large0/Github/MPIEMSES3D/src/main/config/input/input_parameters.F90` — Fortran declarations of the namelist arrays themselves; `src/main/config/input/namelist_reader.F90` lists the members of each namelist group, and `src/main/config/collision_boundary_input_config.F90` is the copy (`cfg%...`) that the collision code reads.
 
 The Python-side files you should cross-reference (via `Read`, `Grep`) for consistency checks:
 
@@ -50,7 +50,7 @@ Keep the report under ~600 words unless the caller explicitly asks for more. The
 
 If asked about:
 
-- Particle emission, collision physics, or field solvers → out of scope; suggest the user look in `src/physics/particles/` or `src/physics/field/` directly.
+- Particle emission, collision physics, or field solvers → out of scope; suggest the user look in `src/physics/particles/` or `src/physics/fields/` directly.
 - Python-side plotting or mesh construction → out of scope; that's the main Claude Code session's job.
 - Building or running MPIEMSES3D itself → out of scope.
 

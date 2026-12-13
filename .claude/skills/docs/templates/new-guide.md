@@ -5,9 +5,8 @@
   `.claude/skills/docs/templates/new-guide.ja.md`. Structure, section
   order, tables, and code blocks must match the Japanese file exactly.
 
-  Browse the existing guides (quickstart / plotting / animation / inp /
-  units / boundaries / backtrace / distributed) to match the section
-  granularity and length. When in doubt, `backtrace.md` is the closest
+  Browse the existing guides (listed in `.claude/rules/doc-pairs.md`) to
+  match the section granularity and length. When in doubt, `backtrace.md` is the closest
   structural reference.
 -->
 
@@ -17,8 +16,8 @@
 reader is. No code snippets — prose only.>
 
 > **Requirements (if any):** external dependencies (e.g.
-> `vdist-solver-fortran`), optional extras (e.g.
-> `pip install "emout[pyvista]"`), Python version constraints. Mention
+> `vdist-solver-fortran`), Python version constraints (e.g. remote
+> execution needs 3.10+). Mention
 > the failure mode when the dependency is missing (e.g. `ImportError`).
 
 ## When to use it
@@ -48,7 +47,7 @@ data = emout.Emout("output_dir")
 ## <Primary API 1>: `<method_name>`
 
 `<method_name>(arg1, arg2, ...)` <one-line description>. Returns a
-:class:`<ReturnType>`, <one-line qualifier>.
+`<ReturnType>`, <one-line qualifier>.
 
 ```python
 <code example>

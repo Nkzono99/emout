@@ -1,15 +1,13 @@
 ---
 name: emout-pyvista-3d-visualization
-description: Design and troubleshoot emout PyVista 3D visualization workflows, including plot3d for scalar and vector fields, deprecated plot_pyvista legacy calls, boundary mesh overlays, trace/backtrace path overlays, streamline seed modes, screenshots/HTML export, unit/axis handling, and HPC-safe execution.
+description: Design and troubleshoot emout PyVista 3D visualization workflows, including plot3d() for scalar volume/slice/contour views and vector streamlines/quiver, boundary mesh overlays (surfaces=data.boundaries, boundary plot3d()), trace/backtrace trajectory overlays, streamline seed modes, screenshots/HTML export, unit/axis handling, deprecated plot_pyvista() legacy calls, and running PyVista rendering on HPC systems. Use when the user asks for 3D visualization with emout and PyVista. emout の 3D 可視化、PyVista、plot3d、流線、境界や粒子軌道の重ね描き、3D 図の保存を聞かれたときに使う。
 ---
-
-Use this skill when a user asks for 3D visualization with emout and PyVista, especially `plot3d()`, scalar volume/slice/contour views, vector streamlines/quiver, `surfaces=data.boundaries`, boundary `plot3d()`, trace/backtrace trajectory overlays, PyVista screenshots/HTML export, deprecated `plot_pyvista()` legacy calls, or how to run PyVista rendering on HPC systems.
 
 ## Response Language
 
 - Respond in the user's language.
 - Keep code identifiers, filenames, commands, EMSES variable names, and PyVista option names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

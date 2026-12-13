@@ -1,15 +1,13 @@
 ---
 name: emout-visualization-script
-description: Create or improve complete emout visualization scripts from natural-language requests or existing scripts, including remote_scope, remote_figure, and RemoteFigure for large EMSES outputs.
+description: Create or improve complete emout visualization scripts from natural-language requests or existing scripts, including remote_scope, remote_figure, and RemoteFigure for large EMSES outputs. Use when the user asks for a Python visualization script written from scratch, wants an existing emout analysis script extended with panels, quantities or animations, or needs plotting code adapted to large HPC outputs with remote execution. emout の可視化 script を作る・直す、パネルや物理量を足す、大きい出力を remote_figure で描く、と頼まれたときに使う。
 ---
-
-Use this skill when a user asks Codex to create a Python visualization script without an existing script, to extend an existing emout analysis script, to add panels/quantities/animations, or to adapt plotting code for large HPC outputs with remote execution.
 
 ## Response Language
 
 - Respond in the user's language.
 - Keep code identifiers, filenames, commands, EMSES variable names, and Python API names unchanged.
-- If language is unclear, default to Japanese for this repository.
+- If language is unclear, default to Japanese.
 
 ## Context Sources
 

@@ -45,10 +45,12 @@ If SI conversion is not as expected, check the input file's `!!key dx=...,to_c=.
 ```python
 import matplotlib.pyplot as plt
 
-fig, ax = plt.subplots()
-data.phisp[-1, :, ymid, :].plot(ax=ax)
-data.phisp[-1, :, ymid, :].plot_surfaces(ax=ax, surfaces=data.boundaries)
+fig = plt.figure()
+ax = fig.add_subplot(111, projection="3d")
+data.phisp[-1].plot_surfaces(ax=ax, surfaces=data.boundaries)
 ```
+
+`plot_surfaces()` is a method of a 3D field (one time step, such as `data.phisp[-1]`); a 2D slice does not have it.
 
 If the boundary collection is empty, check whether finbound is configured in the input file and whether the shape is supported by emout.
 

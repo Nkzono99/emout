@@ -1,6 +1,6 @@
 ---
 name: address-issue
-description: Handle incoming emout GitHub issues end to end with durable fixes. Use when the user asks Codex to respond to, investigate, implement, or close an emout issue, especially when they want long-term operation improvements rather than a short-term patch.
+description: Handle incoming emout GitHub issues end to end with durable fixes. Use when the user asks to respond to, investigate, implement, or close an emout issue, especially when they want long-term operation improvements rather than a short-term patch.
 ---
 
 # address-issue
@@ -13,8 +13,8 @@ Use this skill to turn an incoming issue into a maintainable repo change. The go
 
 - Identify the issue number or URL. If none is given, inspect open issues for this repo and pick the only clear candidate; otherwise ask.
 - Read the issue body, labels, comments, and any linked PRs. Separate confirmed facts, user interpretation, impact, and suggested direction.
-- Check `git status --short --branch` before editing. Work with unrelated user changes; do not revert them.
-- Read `CLAUDE.md`, `AGENTS.md`, and relevant `.claude/rules/*` before implementation.
+- Check `git status --short --branch` before editing. Leave unrelated uncommitted changes as they are.
+- Read the `.claude/rules/*` files that cover the area (`AGENTS.md` lists when each applies).
 
 ### 2. Find the source of truth
 
@@ -29,8 +29,8 @@ Classify the required change before editing:
 
 - **Code bug:** fix implementation, add a focused regression test, then update docs if user-visible behavior changes.
 - **Documentation gap:** update the canonical guide pair and any README or agent-facing guide that repeats the same convention.
-- **Plugin context gap:** update `plugins/emout-context` source files, not the installed cache under `~/.codex/plugins/cache`. If a bundled reference mirrors root docs, sync it after editing the root doc.
-- **Harness/process gap:** add or update a `.claude/skills/*` or `.claude/rules/*` entry only when the pattern is likely to recur. Keep `CLAUDE.md` and `AGENTS.md` identical if either changes.
+- **Plugin context gap:** update `plugins/emout-context` source files, not the installed cache under `~/.codex/plugins/cache` or `~/.claude/plugins/cache`. `plugins/emout-context/references/` holds copies of the root README and guides: edit the root doc, then copy it over (`.claude/rules/doc-pairs.md`).
+- **Harness/process gap:** add or update a `.claude/skills/*` or `.claude/rules/*` entry only when the pattern is likely to recur. Project-wide notes go in `AGENTS.md` (`CLAUDE.md` only imports it).
 
 When an issue suggests a convenience API, first decide whether the current behavior is a stable contract. If changing it risks existing users, document the contract now and leave a clearly scoped future enhancement for an opt-in API.
 
@@ -50,7 +50,6 @@ Run the checks that match the touched surface:
 - Python: targeted pytest first, then the broader `run-tests` baseline when risk warrants it.
 - Lint: `ruff check ...` and `ruff format --check ...` for touched Python code.
 - Skills: `python3 /home/b/b36291/.codex/skills/.system/skill-creator/scripts/quick_validate.py <skill-dir>` for any new or updated skill.
-- Harness: `diff -u CLAUDE.md AGENTS.md` when either file is touched.
 
 If a check cannot run because an optional dependency is missing, report that explicitly and run the closest useful substitute.
 
