@@ -143,6 +143,31 @@ class TestPeriodicAnalytic:
 class TestMixedBoundaries:
     """Cover mixed boundary combinations and all boundary class code paths."""
 
+    @pytest.mark.parametrize("btypes", ["ppp", "ppn", "pnp", "npp", "pnn", "npn", "nnp", "nnn"])
+    def test_periodic_neumann_mode(self, btypes):
+        """Recover a discrete Laplacian eigenmode, including the Neumann endpoints."""
+        dx, eps0 = 0.3, 2.0
+        z, y, x = np.ogrid[:9, :11, :13]
+        expected = 1.0
+        k_squared = 0.0
+        for i, bc in zip((x, y, z), btypes):
+            # Shift the periodic modes so the FFT has both real and imaginary parts.
+            angle = (2 * np.pi if bc == "p" else np.pi) / (i.size - 1)
+            phase = np.pi / 4 if bc == "p" else 0.0
+            expected = expected * np.cos(angle * i + phase)
+            k_squared += (2 * np.sin(angle / 2) / dx) ** 2
+
+        rho = eps0 * k_squared * expected
+        phi = poisson(rho, dx=dx, epsilon_0=eps0, btypes=btypes)
+        np.testing.assert_allclose(phi, expected, atol=1e-12, rtol=0)
+
+        laplacian = (
+            np.diff(phi, n=2, axis=0)[:, 1:-1, 1:-1]
+            + np.diff(phi, n=2, axis=1)[1:-1, :, 1:-1]
+            + np.diff(phi, n=2, axis=2)[1:-1, 1:-1, :]
+        ) / dx**2
+        np.testing.assert_allclose(laplacian, -rho[1:-1, 1:-1, 1:-1] / eps0, atol=1e-12, rtol=0)
+
     def test_periodic_dirichlet_neumann(self):
         """btypes='pdn' should produce output of correct shape."""
         shape = _grid_shape(8, 8, 8)
