@@ -1,6 +1,6 @@
 {
   "name": "emout-context",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Context, workflows, and skills for emout users analyzing EMSES simulation outputs.",
   "author": {
     "name": "Nkzono99",
