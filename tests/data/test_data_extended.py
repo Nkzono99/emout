@@ -979,6 +979,177 @@ class TestParticleDataSeries:
         with pytest.raises(TypeError, match="Cannot chain"):
             s + 42
 
+    def test_five_digit_integer_keys(self, tmp_path):
+        fpath = tmp_path / "p1x_int_5digit.h5"
+        steps = [0, 1, 9999, 10000, 10001]
+        with h5py.File(str(fpath), "w") as h5:
+            group = h5.create_group("x")
+            for t in steps:
+                group.create_dataset(str(t), data=np.array([t], dtype=float))
+
+        s = ParticleDataSeries(fpath, "x")
+        try:
+            assert len(s) == 5
+            assert [int(s[i].values[0]) for i in range(len(s))] == steps
+            assert int(s[-1].values[0]) == 10001
+            assert [int(d.values[0]) for d in s[2:]] == [9999, 10000, 10001]
+            assert [int(d.values[0]) for d in s[[0, 3, 4]]] == [0, 10000, 10001]
+            assert [int(d.values[0]) for d in s] == steps
+        finally:
+            s.close()
+
+    def test_five_digit_prefixed_keys(self, tmp_path):
+        fpath = tmp_path / "p1x_prefixed_5digit.h5"
+        steps = [0, 1, 9999, 10000, 10001]
+        with h5py.File(str(fpath), "w") as h5:
+            group = h5.create_group("x")
+            for t in steps:
+                group.create_dataset(f"x{t:04d}", data=np.array([t], dtype=float))
+
+        s = ParticleDataSeries(fpath, "x")
+        try:
+            assert len(s) == 5
+            assert [int(s[i].values[0]) for i in range(len(s))] == steps
+        finally:
+            s.close()
+
+    @pytest.mark.parametrize(
+        "name,fmt",
+        [
+            ("vx", lambda t: f"vx{t:04d}"),
+            ("x", lambda t: f"p1_x{t:04d}"),
+            ("p1", lambda t: f"p1{t:04d}"),
+            ("x", lambda t: f"{t:04d}"),
+        ],
+    )
+    def test_key_formats_across_boundary(self, tmp_path, name, fmt):
+        fpath = tmp_path / f"particle_{name}_{abs(hash(fmt(0)))}.h5"
+        steps = [0, 1, 9999, 10000, 10001]
+        with h5py.File(str(fpath), "w") as h5:
+            group = h5.create_group(name)
+            for t in steps:
+                group.create_dataset(fmt(t), data=np.array([t], dtype=float))
+
+        s = ParticleDataSeries(fpath, name)
+        try:
+            assert len(s) == 5
+            assert [int(s[i].values[0]) for i in range(len(s))] == steps
+        finally:
+            s.close()
+
+    def test_non_numeric_and_unrelated_digit_keys_ignored(self, tmp_path):
+        fpath = tmp_path / "p1x_non_numeric.h5"
+        with h5py.File(str(fpath), "w") as h5:
+            group = h5.create_group("x")
+            group.create_dataset("0", data=np.array([0.0]))
+            group.create_dataset("1", data=np.array([1.0]))
+            group.create_dataset("2", data=np.array([2.0]))
+            group.create_dataset("p1_x10000", data=np.array([10000.0]))
+            group.create_dataset("metadata", data=np.array([42.0]))
+            group.create_dataset("p1", data=np.array([99.0]))
+            group.create_dataset("step_v2", data=np.array([88.0]))
+
+        s = ParticleDataSeries(fpath, "x")
+        try:
+            assert len(s) == 4
+            assert [int(s[i].values[0]) for i in range(len(s))] == [0, 1, 2, 10000]
+        finally:
+            s.close()
+
+    def test_subgroups_with_timestamp_names_ignored(self, tmp_path):
+        fpath = tmp_path / "p1x_subgroups.h5"
+        with h5py.File(str(fpath), "w") as h5:
+            group = h5.create_group("x")
+            group.create_dataset("0", data=np.array([0.0]))
+            group.create_dataset("1", data=np.array([1.0]))
+            group.create_dataset("x10000", data=np.array([10000.0]))
+            # Subgroup with a timestamp-like name must neither collide with "1"
+            # nor be indexed as a frame.
+            sub1 = group.create_group("x0001")
+            sub1.create_dataset("nested", data=np.array([123.0]))
+            group.create_group("x0002")
+
+        s = ParticleDataSeries(fpath, "x")
+        try:
+            assert len(s) == 3
+            assert [int(s[i].values[0]) for i in range(len(s))] == [0, 1, 10000]
+        finally:
+            s.close()
+
+    def test_empty_and_single_frame_group(self, tmp_path):
+        empty_path = tmp_path / "p1x_empty.h5"
+        with h5py.File(str(empty_path), "w") as h5:
+            h5.create_group("x")
+        s_empty = ParticleDataSeries(empty_path, "x")
+        try:
+            assert len(s_empty) == 0
+            assert list(s_empty) == []
+            with pytest.raises(IndexError):
+                _ = s_empty[0]
+        finally:
+            s_empty.close()
+
+        single_path = tmp_path / "p1x_single.h5"
+        with h5py.File(str(single_path), "w") as h5:
+            group = h5.create_group("x")
+            group.create_dataset("x10000", data=np.array([10000.0]))
+        s_single = ParticleDataSeries(single_path, "x")
+        try:
+            assert len(s_single) == 1
+            assert int(s_single[0].values[0]) == 10000
+            assert int(s_single[-1].values[0]) == 10000
+        finally:
+            s_single.close()
+
+    def test_duplicate_parsed_timekey_raises_and_closes_handle(self, tmp_path, monkeypatch):
+        fpath = tmp_path / "p1x_dup.h5"
+        with h5py.File(str(fpath), "w") as h5:
+            group = h5.create_group("x")
+            group.create_dataset("0", data=np.array([0.0]))
+            group.create_dataset("0000", data=np.array([1.0]))
+
+        opened = []
+        orig_file = h5py.File
+
+        def tracking_file(*args, **kwargs):
+            handle = orig_file(*args, **kwargs)
+            opened.append(handle)
+            return handle
+
+        monkeypatch.setattr(h5py, "File", tracking_file)
+        with pytest.raises(ValueError, match="Duplicate time-step key"):
+            ParticleDataSeries(fpath, "x")
+        assert len(opened) == 1
+        assert not opened[0].id.valid
+
+    def test_init_error_closes_handle(self, tmp_path, monkeypatch):
+        oversized_path = tmp_path / "p1x_oversized.h5"
+        with h5py.File(str(oversized_path), "w") as h5:
+            group = h5.create_group("x")
+            group.create_dataset("1" + "0" * 4300, data=np.array([1.0]))
+
+        empty_file_path = tmp_path / "p1x_nogroup.h5"
+        with h5py.File(str(empty_file_path), "w"):
+            pass
+
+        opened = []
+        orig_file = h5py.File
+
+        def tracking_file(*args, **kwargs):
+            handle = orig_file(*args, **kwargs)
+            opened.append(handle)
+            return handle
+
+        monkeypatch.setattr(h5py, "File", tracking_file)
+
+        with pytest.raises(ValueError):
+            ParticleDataSeries(oversized_path, "x")
+        with pytest.raises(IndexError):
+            ParticleDataSeries(empty_file_path, "x")
+
+        assert len(opened) == 2
+        assert all(not h.id.valid for h in opened)
+
 
 # ---------------------------------------------------------------------------
 # particle_data_series.py: MultiParticleDataSeries
