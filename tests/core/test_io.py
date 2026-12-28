@@ -560,6 +560,7 @@ class TestGridDataLoaderLoad:
         series = loader.load("nd1p")
         # Chained: 2 + 3 - 1 overlap = 4 timesteps
         assert len(series) == 4
+        assert series.trange == [0, 1, 2, 3]
 
     def test_load_missing_field_raises(self, tmp_path: Path):
         _write_inp(tmp_path)

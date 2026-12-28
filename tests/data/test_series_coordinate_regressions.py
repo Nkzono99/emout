@@ -37,6 +37,7 @@ def test_restart_time_series_matches_indexing_and_iteration(tmp_path, segments, 
         iterated = np.array([np.asarray(frame)[z, y, x] for frame in combined])
         np.testing.assert_array_equal(actual, expected)
         np.testing.assert_array_equal(actual, iterated)
+        np.testing.assert_array_equal([np.asarray(combined[i])[z, y, x] for i in combined.trange], iterated)
         assert len(actual) == len(combined)
         assert actual.mean() == expected.mean()
         raw = np.concatenate([segment.time_series(x, y, z) for segment in series])
@@ -52,6 +53,7 @@ def test_single_frame_restart_segment_is_only_a_join(tmp_path):
     _write_series(paths[0], [grid, grid * 2])
     _write_series(paths[1], [grid * 2])
     with GridDataSeries(paths[0], "phi") + GridDataSeries(paths[1], "phi") as combined:
+        assert combined.trange == [0, 1]
         np.testing.assert_array_equal(combined.time_series(0, 0, 0, skip_overlap=True), [1, 2])
 
 

@@ -143,7 +143,11 @@ data = emout.Emout("output_dir", append_directories=["output_dir_2", "output_dir
 ```
 
 結合したグリッド系列の添字・iteration・`len()` は、後続系列の先頭を接続点の重複として
-一度だけ数えます。`time_series(x, y, z)` の既定の `skip_overlap=False` は全フレームを連結するので、
+一度だけ数えます。`data.phisp.trange` は、単一ファイルでは HDF5 の時刻キーを昇順で返し、
+結合した系列では結合後のフレーム位置を 0 から順に返します。例えば、2 フレームの出力に
+3 フレームの再開出力を加えると、`[0, 1, 2, 3]` になります。
+
+`time_series(x, y, z)` の既定の `skip_overlap=False` は全フレームを連結するので、
 統計量や FFT に使う時系列には `skip_overlap=True` を指定してください。
 単一系列でも同じ引数を使えます。
 
