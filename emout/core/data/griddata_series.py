@@ -456,6 +456,15 @@ class MultiGridDataSeries(GridDataSeries):
     def __repr__(self) -> str:
         return f"<MultiGridDataSeries: name={self.name!r}, timesteps={len(self)}, segments={len(self.series)}>"
 
+    @property
+    def trange(self) -> List[int]:
+        """Return zero-based frame positions in the combined series.
+
+        HDF5 time keys can restart in each file. As with indexing and
+        iteration, each overlapping frame at a join counts only once.
+        """
+        return list(range(len(self)))
+
     def __expand(self, data_series: Union["GridDataSeries", "MultiGridDataSeries"]) -> List[GridDataSeries]:
         """Flatten a (Multi)GridDataSeries into a list of GridDataSeries.
 

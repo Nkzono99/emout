@@ -149,7 +149,11 @@ data = emout.Emout("output_dir", append_directories=["output_dir_2", "output_dir
 ```
 
 Indexing, iteration, and `len()` count each join once by skipping the first
-frame of every appended grid series. For compatibility, `time_series(x, y, z)`
+frame of every appended grid series. For a single file, `data.phisp.trange` returns
+the sorted HDF5 time keys. For a combined series, it returns zero-based frame positions.
+For example, appending a three-frame restart to a two-frame run gives `[0, 1, 2, 3]`.
+
+For compatibility, `time_series(x, y, z)`
 defaults to `skip_overlap=False` and concatenates all frames. Pass `skip_overlap=True` when extracting
 values for statistics or FFTs. The same keyword also works on a single series.
 
