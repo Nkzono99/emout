@@ -28,6 +28,26 @@ from .particle_data import ParticleData
 IndexLike = Union[int, slice, List[int]]
 GetItemType = Union[int, slice, List[int], Tuple[IndexLike]]
 
+_ASCII_DIGITS_RE = re.compile(r"^[0-9]+$")
+
+
+def _parse_timekey(key: str, prefix: Optional[str] = None) -> Optional[int]:
+    """Extract an integer time-step key from an HDF5 dataset name.
+
+    Supports pure ASCII integer strings (e.g. ``"0"``, ``"0001"``,
+    ``"10000"``), exact component-prefixed strings (e.g. ``"x0000"``,
+    ``"x10000"``, ``"vx10001"``), and underscore-delimited component
+    prefixes (e.g. ``"p1_x0000"``, ``"p1_x10000"``).
+    Returns ``None`` if *key* does not match any supported format.
+    """
+    if _ASCII_DIGITS_RE.match(key):
+        return int(key)
+    if prefix:
+        m = re.fullmatch(rf"(?:[^/]*_)?{re.escape(prefix)}([0-9]+)", key)
+        if m:
+            return int(m.group(1))
+    return None
+
 
 class ParticleDataSeries:
     """Time-series data for a single particle component (x, vx, tid, etc.).
@@ -35,7 +55,8 @@ class ParticleDataSeries:
     Manages one HDF5 file with the expected structure:
 
     - Top-level group: ``self.h5[list(self.h5.keys())[0]]``
-    - Time-step keys underneath (e.g. ``"0"``, ``"1"``, ``"2"``, ...)
+    - Time-step keys underneath (e.g. ``"0"``, ``"10000"``, or prefixed
+      keys such as ``"x0000"``, ``"x10000"``)
     - Each key holds a dataset of shape ``(nparticle,)``
     """
 
@@ -61,10 +82,23 @@ class ParticleDataSeries:
         """
         self.datafile = DataFileInfo(filename)
         self.h5 = h5py.File(str(filename), "r")
-        self.group = self.h5[list(self.h5.keys())[0]]
+        try:
+            self.group = self.h5[list(self.h5.keys())[0]]
 
-        # Assumes time-step keys are integer strings
-        self._index2key = {int(key[-4:]): key for key in self.group.keys()}
+            # Parse full integer time-step keys (pure integer or prefixed)
+            self._index2key: Dict[int, str] = {}
+            for key in self.group.keys():
+                if not isinstance(self.group[key], h5py.Dataset):
+                    continue
+                timekey = _parse_timekey(key, prefix=name)
+                if timekey is None:
+                    continue
+                if timekey in self._index2key:
+                    raise ValueError(f"Duplicate time-step key {timekey}: {self._index2key[timekey]!r} and {key!r}")
+                self._index2key[timekey] = key
+        except Exception:
+            self.h5.close()
+            raise
 
         self.tunit = tunit
         self.valunit = valunit
