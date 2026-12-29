@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import h5py
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -487,6 +489,22 @@ class TestReadPbody:
 
 
 class TestEmoutDiagnostics:
+    @pytest.mark.parametrize(("name", "species"), [("p1", 1), ("p10", 10), ("p21", 21), ("p10suffix", 10)])
+    def test_particle_shortcut_uses_full_species_number(self, tmp_path: Path, name, species):
+        from emout import Emout
+
+        _write_inp(tmp_path, _MINIMAL_INP.replace("nspec = 2", "nspec = 21"))
+        # Include the single-digit species so a truncated lookup would silently read the wrong file.
+        for number in (1, 2, 10, 21):
+            with h5py.File(tmp_path / f"p{number}vxe00_0000.h5", "w") as f:
+                f.create_dataset("vx/vx0000", data=[float(number), number + 0.25])
+
+        data = Emout(tmp_path)
+        with getattr(data, name) as shortcut, data.particle(species) as direct:
+            assert shortcut.species == direct.species == species
+            assert shortcut.vx.filename == direct.vx.filename
+            np.testing.assert_array_equal(shortcut.vx[0].values, direct.vx[0].values)
+
     def test_ocur_property_returns_dataframe_with_val_si(self, tmp_path: Path):
         from emout import Emout
 
