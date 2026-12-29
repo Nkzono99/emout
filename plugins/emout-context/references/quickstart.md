@@ -160,7 +160,8 @@ values = data.phisp.time_series(32, 32, 10, skip_overlap=True)
 
 ## Particle Data
 
-EMSES particle outputs are automatically grouped by species:
+EMSES particle outputs are automatically grouped by species.
+The shortcut accepts multi-digit species numbers. For example, `data.p10` and `data.particle(10)` both read species 10.
 
 ```python
 p4 = data.p4              # Species 4

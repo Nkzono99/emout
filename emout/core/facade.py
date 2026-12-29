@@ -338,7 +338,7 @@ class Emout:
         """
         import re
 
-        m = re.match(r"^p([1-9])", name)
+        m = re.match(r"^p([1-9][0-9]*)", name)
         if m:
             return self.particle(species=int(m.group(1)))
 

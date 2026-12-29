@@ -154,7 +154,8 @@ values = data.phisp.time_series(32, 32, 10, skip_overlap=True)
 
 ## 粒子データ
 
-粒子の出力は種ごとに 1 つのオブジェクトにまとまっています:
+粒子の出力は種ごとに 1 つのオブジェクトにまとまっています。
+種番号が複数桁でも、`data.p10` と `data.particle(10)` は同じ種 10 のデータを読み込みます。
 
 ```python
 p4 = data.p4              # 種4
