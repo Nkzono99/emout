@@ -617,6 +617,7 @@ class ParticlesSeries:
             duplicate
         strict_length : bool, optional
             If True, verify that all component series have equal length
+            and matching time-step keys after duplicate removal.
         """
         self.directory = Path(directory)
         self.species = int(species)
@@ -631,7 +632,11 @@ class ParticlesSeries:
         self._build()
 
         if self.strict_length:
-            self._validate_lengths()
+            try:
+                self._validate_alignment()
+            except ValueError:
+                self.close()
+                raise
 
     def _build(self) -> None:
         """Scan the directory and build per-component data series."""
@@ -668,14 +673,30 @@ class ParticlesSeries:
             else:
                 self._series[comp] = MultiParticleDataSeries(*series_list, drop_head_of_later=self.drop_head_of_later)
 
-    def _validate_lengths(self) -> None:
-        """Verify that all component series have equal length."""
+    @staticmethod
+    def _timekeys(series: ParticleDataSeries) -> Iterable[int]:
+        """Yield the keys in snapshot order, skipping discarded overlap frames."""
+        if isinstance(series, MultiParticleDataSeries):
+            for i, segment in enumerate(series.series):
+                start = 1 if i and series.drop_head_of_later else 0
+                yield from segment._sorted_timekeys()[start:]
+        else:
+            yield from series._sorted_timekeys()
+
+    def _validate_alignment(self) -> None:
+        """Verify component lengths and time keys without reading particle arrays."""
         lengths = {k: len(v) for k, v in self._series.items()}
         if not lengths:
             raise ValueError("No particle component series were found.")
         uniq = sorted(set(lengths.values()))
         if len(uniq) > 1:
             raise ValueError(f"Component lengths are inconsistent: {lengths}")
+        if len(lengths) > 1:
+            keys = [self._timekeys(series) for series in self._series.values()]
+            for frame, steps in enumerate(zip(*keys)):
+                if len(set(steps)) > 1:
+                    detail = ", ".join(f"{name}={step}" for name, step in zip(self._series, steps))
+                    raise ValueError(f"Component time keys differ at frame {frame}: {detail}")
 
     def close(self) -> None:
         # MultiParticleDataSeries.close() handles its own sub-series, but

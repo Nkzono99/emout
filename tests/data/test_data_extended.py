@@ -1208,6 +1208,37 @@ class TestParticlesSeries:
         with pytest.raises(ValueError, match="No particle"):
             ParticlesSeries(tmp_path, species=1, strict_length=True)
 
+    def test_equal_lengths_with_different_time_keys(self, tmp_path):
+        for comp, steps in (("x", (0, 1, 3)), ("vx", (0, 2, 3))):
+            with h5py.File(tmp_path / f"p1{comp}e00_0000.h5", "w") as h5:
+                group = h5.create_group(comp)
+                for step in steps:
+                    group.create_dataset(str(step), data=[step])
+
+        with pytest.raises(ValueError, match="frame 1: x=1, vx=2"):
+            with ParticlesSeries(tmp_path, species=1):
+                pass
+
+        # Non-strict access still lets callers inspect each component independently.
+        with ParticlesSeries(tmp_path, species=1, strict_length=False) as ps:
+            assert ps.x[1].values[0] == 1
+            assert ps.vx[1].values[0] == 2
+
+    def test_check_only_retained_keys_across_segments(self, tmp_path):
+        for comp, first in (("x", 0), ("vx", 1)):
+            _create_particle_h5(tmp_path / f"p1{comp}e00_0000.h5", comp, 2, 1)
+            with h5py.File(tmp_path / f"p1{comp}e01_0000.h5", "w") as h5:
+                group = h5.create_group(comp)
+                for step in (first, 2):
+                    group.create_dataset(f"{comp}{step:04d}", data=[step])
+
+        with ParticlesSeries(tmp_path, species=1) as ps:
+            assert len(ps) == 3
+            assert ps[-1].vx.values[0] == 2
+        with pytest.raises(ValueError, match="frame 2: x=0, vx=1"):
+            with ParticlesSeries(tmp_path, species=1, drop_head_of_later=False):
+                pass
+
     def test_available_components(self, pdir):
         ps = ParticlesSeries(pdir, species=1, strict_length=False)
         comps = ps.available_components()

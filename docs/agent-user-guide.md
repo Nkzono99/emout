@@ -480,6 +480,8 @@ p4.vx[0].to_series()        # → pandas.Series
 
 ### Snapshots and phase-space plots
 
+By default, `ParticlesSeries` checks that all components have the same number of frames and matching time-step keys after removing overlaps. A mismatch raises `ValueError`. Use `strict_length=False` to inspect individual components of an incomplete archive. In that mode, snapshots pair frames by position without checking their time keys.
+
 Indexing a `ParticlesSeries` by timestep returns a `ParticleSnapshot` bundling all components:
 
 ```python
