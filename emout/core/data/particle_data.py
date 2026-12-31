@@ -18,8 +18,9 @@ import pandas as pd
 class ParticleData:
     """Single-timestep container for one particle-data component.
 
-    Wraps a 1-D float array of per-particle values (e.g. x-positions or
-    vx-velocities) with optional unit metadata and a :meth:`plot` helper.
+    Wraps a 1-D array with optional unit metadata and a :meth:`plot` helper.
+    Integer trace IDs (``tid``) retain their precision, with missing IDs
+    masked. Other components use floats with NaN for missing values.
     """
 
     values: np.ndarray
@@ -28,10 +29,17 @@ class ParticleData:
 
     def __post_init__(self):
         """Validate and normalise after initialisation."""
-        self.values = np.asarray(self.values, dtype=float)
-        self.values[self.values == -9999] = np.nan
-        if self.values.ndim != 1:
-            raise ValueError("ParticleData must be a 1D float array.")
+        values = np.asarray(self.values)
+        if values.ndim != 1:
+            raise ValueError("ParticleData must be a 1D array.")
+
+        if self.name == "tid" and values.dtype.kind in "iu":
+            # Float64 cannot distinguish consecutive IDs above 2**53.
+            missing = values == -9999
+            self.values = np.ma.array(values, mask=missing) if missing.any() else values
+        else:
+            self.values = np.asarray(values, dtype=float)
+            self.values[self.values == -9999] = np.nan
 
     @property
     def val_si(self) -> "ParticleData":
@@ -44,10 +52,16 @@ class ParticleData:
 
     # --- pandas bridge -----------------
 
+    def _pandas_values(self):
+        """Pass the mask separately so pandas never fills missing IDs with float NaN."""
+        if np.ma.isMaskedArray(self.values):
+            return pd.arrays.IntegerArray(self.values.data.astype(np.int64, copy=False), self.values.mask)
+        return self.values
+
     def to_series(self, index=None) -> pd.Series:
         """Convert to a :class:`pandas.Series`."""
 
-        return pd.Series(self.values, index=index, name=self.name)
+        return pd.Series(self._pandas_values(), index=index, name=self.name)
 
     def plot(self, *args, **kwargs):
         """Plot the particle data via :meth:`pandas.Series.plot`.

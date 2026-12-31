@@ -165,3 +165,8 @@ p4.tid                     # トレース ID
 # pandas Series に変換
 data.p4.vx[0].val_si.to_series().hist(bins=200)
 ```
+
+HDF5 のトレース ID (`tid`) が整数の場合、`p4.tid[0].values` は元の整数型を保ちます。
+欠損値 `-9999` がある場合は、その要素をマスクした `numpy.ma.MaskedArray` になります。
+このとき `p4.tid[0].to_series()` と `p4[0].to_dataframe()["tid"]` は pandas の
+`Int64` 型を使い、欠損値を `pd.NA` で表すため、他の ID の精度は落ちません。

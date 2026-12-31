@@ -474,9 +474,8 @@ class ParticleSnapshot:
         cols = {}
         for name, pdata in self.fields.items():
             if use_si and pdata.valunit is not None:
-                cols[name] = pdata.val_si.values
-            else:
-                cols[name] = pdata.values
+                pdata = pdata.val_si
+            cols[name] = pdata._pandas_values()
         return pd.DataFrame(cols)
 
     # ---- Phase-space plotting ----

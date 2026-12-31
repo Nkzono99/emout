@@ -1157,6 +1157,37 @@ class TestParticleSnapshot:
 
 
 class TestParticlesSeries:
+    def test_trace_ids_keep_integer_precision(self, tmp_path):
+        ids = [2**53, 2**53 + 1]
+        with h5py.File(tmp_path / "p1tid00_0000.h5", "w") as h5:
+            h5.create_group("p1tid")["tid0001"] = np.array(ids, dtype=np.int64)
+
+        with ParticlesSeries(tmp_path, species=1) as particles:
+            snapshot = particles[0]
+
+        assert snapshot.tid.values.dtype == np.int64
+        assert snapshot.tid.values.tolist() == ids
+        assert snapshot.tid.to_series().tolist() == ids
+        assert snapshot.to_dataframe()["tid"].tolist() == ids
+
+    def test_missing_trace_id_does_not_round_its_neighbors(self, tmp_path):
+        ids = [2**53 + 1, -9999, 2**63 - 1]
+        with h5py.File(tmp_path / "p1tid00_0000.h5", "w") as h5:
+            h5.create_group("p1tid")["tid0001"] = np.array(ids, dtype=np.int64)
+        with h5py.File(tmp_path / "p1x00_0000.h5", "w") as h5:
+            h5.create_group("p1x")["x0001"] = [2, -9999, 6]
+
+        with ParticlesSeries(tmp_path, species=1, vunits={"x": _make_unit()}) as particles:
+            snapshot = particles[0]
+
+        assert snapshot.tid.values.tolist() == [ids[0], None, ids[2]]
+        df = snapshot.to_dataframe(use_si=True)
+        for column in (snapshot.tid.to_series(), df["tid"]):
+            assert column.dtype == pd.Int64Dtype()
+            assert column.isna().tolist() == [False, True, False]
+            assert column.dropna().tolist() == [ids[0], ids[2]]
+        np.testing.assert_allclose(df["x"], [1.0, np.nan, 3.0])
+
     @pytest.fixture
     def pdir(self, tmp_path):
         """Create a minimal particle data directory for species 1."""

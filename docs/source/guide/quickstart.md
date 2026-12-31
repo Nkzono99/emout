@@ -171,3 +171,8 @@ p4.tid                     # Trace ID
 # Convert to pandas Series
 data.p4.vx[0].val_si.to_series().hist(bins=200)
 ```
+
+For integer trace IDs (`tid`) in HDF5, `p4.tid[0].values` keeps the original integer dtype.
+If any IDs are missing (`-9999`), it returns a `numpy.ma.MaskedArray` with those entries masked.
+In that case, `p4.tid[0].to_series()` and `p4[0].to_dataframe()["tid"]` use the pandas
+`Int64` dtype with `pd.NA` for missing IDs, preserving the precision of the other IDs.
